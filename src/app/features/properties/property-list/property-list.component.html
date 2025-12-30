@@ -1,0 +1,56 @@
+<div class="container mx-auto p-4">
+  <h2 class="text-2xl font-bold mb-4">Listado de Propiedades</h2>
+
+  <div *ngIf="loading" class="text-center text-blue-500">Cargando propiedades...</div>
+  <div *ngIf="error" class="text-center text-red-500">{{ error }}</div>
+
+  <div class="mb-4 flex justify-end">
+    <button
+      routerLink="/properties/create"
+      class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
+    >
+      Crear Nueva Propiedad
+    </button>
+  </div>
+
+  <div *ngIf="properties.length > 0; else noProperties" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div *ngFor="let property of properties" class="bg-white shadow-md rounded-lg p-4">
+      <div class="h-48 w-full overflow-hidden rounded-md mb-4">
+        <img
+          [src]="property.fotos && property.fotos.length > 0 ? property.fotos[0] : '/assets/no_image.png'"
+          alt="Imagen de la propiedad"
+          class="w-full h-full object-cover"
+        />
+      </div>
+      <h3 class="text-xl font-semibold">{{ property.nombreEdificio || 'Propiedad sin nombre' }}</h3>
+      <p class="text-gray-600">{{ property.direccion }}, {{ property.ciudad }}</p>
+      <p class="text-gray-800 font-bold mt-2">${{ property.precio | number:'1.2-2' }} - {{ property.tipoTransaccion }}</p>
+      <div class="mt-4 flex space-x-2">
+        <button
+          [routerLink]="['/properties', property._id, 'edit']"
+          class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-1 px-3 rounded text-sm"
+        >
+          Editar
+        </button>
+        <button
+          [routerLink]="['/properties', property._id, 'sign']"
+          class="bg-purple-500 hover:bg-purple-700 text-white font-bold py-1 px-3 rounded text-sm"
+        >
+          🖨 Aviso
+        </button>
+        <button
+          (click)="deleteProperty(property._id!)"
+          class="bg-red-500 hover:bg-red-700 text-white font-bold py-1 px-3 rounded text-sm"
+        >
+          Eliminar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noProperties>
+    <div *ngIf="!loading && !error" class="text-center text-gray-500">
+      <p>No hay propiedades para mostrar.</p>
+    </div>
+  </ng-template>
+</div>

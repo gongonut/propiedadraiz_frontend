@@ -1,17 +1,36 @@
 # See https://docs.github.com/get-started/getting-started-with-git/ignoring-files for more about ignoring files.
 
-# Compiled output
+# ### Archivos de Build y Compilación ###
+# Carpetas de salida generadas por el proceso de compilación.
 /dist
 /tmp
 /out-tsc
 /bazel-out
+/.angular/cache
 
-# Node
+# ### Dependencias ###
+# La carpeta node_modules contiene todas las dependencias y puede ser muy pesada.
+# Se debe regenerar siempre con 'npm install'.
 /node_modules
+
+# ### Archivos de Logs ###
+# Archivos de log generados por npm, yarn u otras herramientas.
 npm-debug.log
 yarn-error.log
+*.log
+/coverage
+testem.log
 
-# IDEs and editors
+# ### Archivos de Entorno ###
+# ¡MUY IMPORTANTE! Nunca subas archivos con variables de entorno.
+# Pueden contener claves de API, contraseñas y otra información sensible.
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# ### IDEs y Editores de Código ###
+# Configuraciones específicas del entorno de desarrollo de cada colaborador.
 .idea/
 .project
 .classpath
@@ -19,25 +38,19 @@ yarn-error.log
 *.launch
 .settings/
 *.sublime-workspace
-
-# Visual Studio Code
 .vscode/*
 !.vscode/settings.json
 !.vscode/tasks.json
 !.vscode/launch.json
 !.vscode/extensions.json
 .history/*
-
-# Miscellaneous
-/.angular/cache
 .sass-cache/
-/connect.lock
-/coverage
-/libpeerconnection.log
-testem.log
-/typings
-__screenshots__/
+connect.lock
+libpeerconnection.log
+typings
 
-# System files
+# ### Archivos de Sistema Operativo ###
+# Archivos generados por macOS, Windows, etc.
 .DS_Store
 Thumbs.db
+ehthumbs.db

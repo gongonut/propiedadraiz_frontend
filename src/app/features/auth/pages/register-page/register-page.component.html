@@ -1,0 +1,90 @@
+<div class="min-h-screen flex items-center justify-center bg-gray-100">
+  <div class="max-w-md w-full bg-white shadow-lg rounded-lg p-8">
+    <div class="text-center mb-8">
+      <h2 class="text-3xl font-bold text-gray-800">Crear Cuenta</h2>
+      <p class="text-gray-500">Regístrate para gestionar propiedades</p>
+    </div>
+
+    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" class="space-y-4">
+      
+      <!-- Nombre -->
+      <div>
+        <label for="nombre" class="block text-sm font-medium text-gray-700">Nombre Completo</label>
+        <input type="text" id="nombre" formControlName="nombre" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        <div *ngIf="registerForm.get('nombre')?.touched && registerForm.get('nombre')?.invalid" class="text-red-500 text-xs mt-1">
+          <span *ngIf="registerForm.get('nombre')?.errors?.['required']">El nombre es obligatorio.</span>
+        </div>
+      </div>
+
+      <!-- Empresa (Opcional) -->
+      <div>
+        <label for="empresa" class="block text-sm font-medium text-gray-700">Empresa (Opcional)</label>
+        <input type="text" id="empresa" formControlName="empresa" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+      </div>
+
+      <!-- Teléfono -->
+      <div>
+        <label for="telefono" class="block text-sm font-medium text-gray-700">Teléfono</label>
+        <input type="text" id="telefono" formControlName="telefono" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        <div *ngIf="registerForm.get('telefono')?.touched && registerForm.get('telefono')?.invalid" class="text-red-500 text-xs mt-1">
+          <span *ngIf="registerForm.get('telefono')?.errors?.['required']">El teléfono es obligatorio.</span>
+        </div>
+      </div>
+
+      <!-- WhatsApp -->
+      <div>
+        <label for="whatsapp" class="block text-sm font-medium text-gray-700">WhatsApp</label>
+        <input type="text" id="whatsapp" formControlName="whatsapp" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        <div *ngIf="registerForm.get('whatsapp')?.touched && registerForm.get('whatsapp')?.invalid" class="text-red-500 text-xs mt-1">
+          <span *ngIf="registerForm.get('whatsapp')?.errors?.['required']">El WhatsApp es obligatorio.</span>
+        </div>
+      </div>
+
+      <!-- Correo -->
+      <div>
+        <label for="correo" class="block text-sm font-medium text-gray-700">Correo Electrónico</label>
+        <input type="email" id="correo" formControlName="correo" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        <div *ngIf="registerForm.get('correo')?.touched && registerForm.get('correo')?.invalid" class="text-red-500 text-xs mt-1">
+          <span *ngIf="registerForm.get('correo')?.errors?.['required']">El correo es obligatorio.</span>
+          <span *ngIf="registerForm.get('correo')?.errors?.['email']">Ingrese un correo válido.</span>
+        </div>
+      </div>
+
+      <!-- Contraseña -->
+      <div>
+        <label for="password" class="block text-sm font-medium text-gray-700">Contraseña</label>
+        <input type="password" id="password" formControlName="password" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        <div *ngIf="registerForm.get('password')?.touched && registerForm.get('password')?.invalid" class="text-red-500 text-xs mt-1">
+          <span *ngIf="registerForm.get('password')?.errors?.['required']">La contraseña es obligatoria.</span>
+          <span *ngIf="registerForm.get('password')?.errors?.['minlength']">Mínimo 8 caracteres.</span>
+        </div>
+      </div>
+
+      <!-- Confirmar Contraseña -->
+      <div>
+        <label for="confirmPassword" class="block text-sm font-medium text-gray-700">Confirmar Contraseña</label>
+        <input type="password" id="confirmPassword" formControlName="confirmPassword" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
+        <div *ngIf="registerForm.get('confirmPassword')?.touched && registerForm.hasError('mismatch')" class="text-red-500 text-xs mt-1">
+          Las contraseñas no coinciden.
+        </div>
+      </div>
+
+      <!-- Error Message -->
+      <div *ngIf="errorMessage" class="bg-red-50 border-l-4 border-red-500 p-4">
+        <p class="text-red-700 text-sm">{{ errorMessage }}</p>
+      </div>
+
+      <!-- Submit Button -->
+      <div>
+        <button type="submit" [disabled]="registerForm.invalid || isLoading" class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
+          <span *ngIf="isLoading">Registrando...</span>
+          <span *ngIf="!isLoading">Registrarse</span>
+        </button>
+      </div>
+
+      <div class="text-center mt-4">
+        <a routerLink="/login" class="text-indigo-600 hover:text-indigo-500 text-sm font-medium">¿Ya tienes cuenta? Inicia Sesión</a>
+      </div>
+    </form>
+  </div>
+</div>
