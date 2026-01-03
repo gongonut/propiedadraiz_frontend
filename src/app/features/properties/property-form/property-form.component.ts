@@ -9,6 +9,9 @@ import { switchMap } from 'rxjs/operators';
 import { of, Observable, firstValueFrom } from 'rxjs';
 import { MapSelectorComponent } from '../../../shared/components/map-selector/map-selector.component';
 
+import { UserService } from '../../../core/services/user.service';
+import { User } from '../../../core/models/user.model';
+
 @Component({
   selector: 'app-property-form',
   standalone: true,
@@ -22,6 +25,7 @@ export class PropertyFormComponent implements OnInit {
   router = inject(Router);
   propertyService = inject(PropertyService);
   authService = inject(AuthService);
+  userService = inject(UserService);
 
   propertyForm!: FormGroup;
   isEditMode: boolean = false;
@@ -31,10 +35,13 @@ export class PropertyFormComponent implements OnInit {
   successMessage: string | null = null;
   selectedFiles: File[] = [];
   imagePreviews: string[] = [];
-  existingImageUrls: string[] = []; // To store URLs of images already uploaded/associated with the property
+  existingImageUrls: string[] = [];
+  users: User[] = [];
 
   ngOnInit() {
     this.initForm();
+    this.loadUsers();
+
     this.route.paramMap.pipe(
       switchMap(params => {
         this.propertyId = params.get('id');
@@ -48,6 +55,12 @@ export class PropertyFormComponent implements OnInit {
       next: (property) => {
         if (property) {
           this.propertyForm.patchValue(property);
+          
+          if (property.user) {
+            const userId = typeof property.user === 'object' ? (property.user as User)._id : property.user;
+            this.propertyForm.get('user')?.setValue(userId);
+          }
+
           this.propertyForm.get('geolocalizacion')?.patchValue(property.geolocalizacion);
           // Assuming the backend returns 'fotos' as an array of URLs
           if (property.fotos && property.fotos.length > 0) {
@@ -62,9 +75,17 @@ export class PropertyFormComponent implements OnInit {
     });
   }
 
+  loadUsers() {
+    this.userService.getUsers().subscribe({
+      next: (users) => this.users = users,
+      error: (err) => console.error('Error loading users:', err)
+    });
+  }
+
   initForm() {
     this.propertyForm = this.fb.group({
-      code: ['', Validators.required],
+      code: [this.generateRandomCode(), Validators.required],
+      user: [this.authService.currentUser()?._id, Validators.required],
       nombreEdificio: [''],
       geolocalizacion: this.fb.group({
         lat: ['', Validators.required],
@@ -84,6 +105,13 @@ export class PropertyFormComponent implements OnInit {
       telefonoContacto: [''],
       // 'fotos' field will be handled separately via image upload logic
     });
+  }
+
+  generateRandomCode(): string {
+    const prefix = 'PR'; // Propiedad Raiz
+    const timestamp = Date.now().toString().slice(-4); // Last 4 digits of timestamp
+    const random = Math.random().toString(36).substring(2, 5).toUpperCase();
+    return `${prefix}-${timestamp}${random}`;
   }
 
   onFileSelected(event: any) {
@@ -158,7 +186,7 @@ export class PropertyFormComponent implements OnInit {
     const propertyData: CreatePropertyDto | UpdatePropertyDto = {
       ...this.propertyForm.value,
       fotos: finalImageUrls, // Assign the combined image URLs
-      user: this.authService.currentUser()?._id // Assign current user ID
+      // user is already in propertyForm.value
     };
 
     // 2. Create or Update property
@@ -175,9 +203,20 @@ export class PropertyFormComponent implements OnInit {
         this.loading = false;
         this.router.navigate(['/properties']); // Redirect to property list
       },
-      error: (err) => {
+      error: (err: any) => {
         console.error(`Error ${this.isEditMode ? 'actualizando' : 'creando'} propiedad:`, err);
-        this.error = `Error al ${this.isEditMode ? 'actualizar' : 'crear'} la propiedad.`;
+        
+        let errorMessage = `Error al ${this.isEditMode ? 'actualizar' : 'crear'} la propiedad.`;
+
+        if (err.error?.message) {
+          if (Array.isArray(err.error.message)) {
+            errorMessage = err.error.message.join(', ');
+          } else {
+            errorMessage = err.error.message;
+          }
+        }
+        
+        this.error = errorMessage;
         this.loading = false;
       }
     });
@@ -186,5 +225,14 @@ export class PropertyFormComponent implements OnInit {
   // Helper for geolocation, will be replaced by map component later
   onMapSelected(event: { lat: number, lon: number }) {
     this.propertyForm.get('geolocalizacion')?.patchValue(event);
+  }
+
+  openInGoogleMaps() {
+    const lat = this.propertyForm.get('geolocalizacion.lat')?.value;
+    const lon = this.propertyForm.get('geolocalizacion.lon')?.value;
+    if (lat && lon) {
+      const url = `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+      window.open(url, '_blank');
+    }
   }
 }

@@ -1,7 +1,7 @@
 import { Injectable, inject, signal, computed } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, of, map, catchError } from 'rxjs';
 import { AppConstants } from '../../constants';
 import { User } from '../models/user.model';
 
@@ -22,13 +22,33 @@ export class AuthService {
 
   constructor() {}
 
+  checkAuth(): Observable<boolean> {
+    const token = this.getToken();
+    if (!token) {
+      this.logout();
+      return of(false);
+    }
+
+    return this.http.get<User>(`${AppConstants.apiUrl}/users/me`).pipe(
+      map(user => {
+        this.saveUserToStorage(user);
+        this.currentUserSignal.set(user);
+        return true;
+      }),
+      catchError(() => {
+        this.logout();
+        return of(false);
+      })
+    );
+  }
+
   login(credentials: { correo: string; password: string }): Observable<{access_token: string, user: User}> {
     return this.http.post<{access_token: string, user: User}>(`${this.apiUrl}/login`, credentials).pipe(
       tap(response => {
         this.saveToken(response.access_token);
         this.saveUserToStorage(response.user);
         this.currentUserSignal.set(response.user);
-        this.router.navigate(['/profile']);
+        this.router.navigate(['/properties']);
       })
     );
   }

@@ -16,6 +16,21 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'leads',
+    loadComponent: () => import('./features/leads/leads-list/leads-list.component').then(m => m.LeadsListComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'users',
+    loadComponent: () => import('./features/users/users-list/users-list.component').then(m => m.UsersListComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'bots',
+    loadComponent: () => import('./features/bots/bots-config/bots-config.component').then(m => m.BotsConfigComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'properties',
     canActivate: [authGuard],
     children: [
@@ -43,7 +58,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    redirectTo: 'login',
+    redirectTo: 'properties',
     pathMatch: 'full'
   }
 ];

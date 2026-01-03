@@ -21,6 +21,22 @@
         </p>
       </div>
       <div>
+        <label for="user" class="block text-gray-700 text-sm font-bold mb-2">Responsable:</label>
+        <select
+          id="user"
+          formControlName="user"
+          class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+          [class.border-red-500]="propertyForm.get('user')?.invalid && propertyForm.get('user')?.touched"
+        >
+          <option *ngFor="let user of users" [value]="user._id">
+            {{ user.nombre }} ({{ user.correo }})
+          </option>
+        </select>
+        <p *ngIf="propertyForm.get('user')?.invalid && propertyForm.get('user')?.touched" class="text-red-500 text-xs italic">
+          El responsable es requerido.
+        </p>
+      </div>
+      <div>
         <label for="nombreEdificio" class="block text-gray-700 text-sm font-bold mb-2">Nombre del Edificio (Opcional):</label>
         <input
           type="text"
@@ -60,6 +76,17 @@
         </p>
       </div>
       <div class="col-span-full mt-2">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm text-gray-600">Haz clic en el mapa para ubicar la propiedad</span>
+          <button
+            type="button"
+            (click)="openInGoogleMaps()"
+            [disabled]="!propertyForm.get('geolocalizacion.lat')?.value"
+            class="text-blue-600 hover:text-blue-800 text-sm font-semibold flex items-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <span class="material-icons text-base">map</span> Ver en Google Maps
+          </button>
+        </div>
         <app-map-selector
           [initialLat]="propertyForm.get('geolocalizacion.lat')?.value"
           [initialLon]="propertyForm.get('geolocalizacion.lon')?.value"
