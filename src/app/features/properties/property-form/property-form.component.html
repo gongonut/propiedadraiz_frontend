@@ -165,6 +165,19 @@
         </p>
       </div>
       <div>
+        <label for="estado" class="block text-gray-700 text-sm font-bold mb-2">Estado:</label>
+        <select
+          id="estado"
+          formControlName="estado"
+          class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+        >
+          <option value="Disponible">Disponible</option>
+          <option value="Vendido">Vendido</option>
+          <option value="Arrendado">Arrendado</option>
+          <option value="Inactivo">Inactivo</option>
+        </select>
+      </div>
+      <div>
         <label for="piso" class="block text-gray-700 text-sm font-bold mb-2">Piso (Opcional):</label>
         <input
           type="number"

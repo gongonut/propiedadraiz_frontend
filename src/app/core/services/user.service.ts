@@ -2,8 +2,14 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 import { User } from '../models/user.model';
+import { CreatePropertyDto } from '../models/property.model';
 import { AppConstants } from '../../constants';
 import { AuthService } from './auth.service';
+
+export interface CreateClientWithPropertiesDto {
+  userData: Partial<User>;
+  properties: Partial<CreatePropertyDto>[];
+}
 
 @Injectable({
   providedIn: 'root'
@@ -16,6 +22,11 @@ export class UserService {
   // Method to create a new user (Registration)
   createUser(userData: Partial<User>): Observable<User> {
     return this.http.post<User>(this.apiUrl, userData);
+  }
+
+  // Method to create a client with properties (Onboarding)
+  createWithProperties(data: CreateClientWithPropertiesDto): Observable<{ user: User; properties: any[] }> {
+    return this.http.post<{ user: User; properties: any[] }>(`${this.apiUrl}/onboard`, data);
   }
 
   // Method to get the current user's profile
@@ -37,5 +48,9 @@ export class UserService {
 
   getUsers(): Observable<User[]> {
     return this.http.get<User[]>(this.apiUrl);
+  }
+
+  deleteUser(userId: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/${userId}`);
   }
 }

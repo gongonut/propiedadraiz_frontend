@@ -96,6 +96,7 @@ export class PropertyFormComponent implements OnInit {
       departamento: ['', Validators.required],
       descripcion: ['', Validators.required],
       tipoTransaccion: ['Venta', Validators.required], // Default to Venta
+      estado: ['Disponible'], // Default to Disponible
       piso: [''],
       area: ['', [Validators.required, Validators.min(1)]],
       habitaciones: ['', [Validators.required, Validators.min(0)]],

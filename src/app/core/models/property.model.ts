@@ -16,6 +16,7 @@ export interface Property {
   departamento: string;
   descripcion: string;
   tipoTransaccion: 'Venta' | 'Alquiler' | 'Ambos';
+  estado: 'Disponible' | 'Vendido' | 'Arrendado' | 'Inactivo';
   piso?: number;
   area: number;
   habitaciones: number;
@@ -39,6 +40,7 @@ export interface CreatePropertyDto {
   departamento: string;
   descripcion: string;
   tipoTransaccion: 'Venta' | 'Alquiler' | 'Ambos';
+  estado?: 'Disponible' | 'Vendido' | 'Arrendado' | 'Inactivo';
   piso?: number;
   area: number;
   habitaciones: number;
@@ -58,6 +60,7 @@ export interface UpdatePropertyDto {
   departamento?: string;
   descripcion?: string;
   tipoTransaccion?: 'Venta' | 'Alquiler' | 'Ambos';
+  estado?: 'Disponible' | 'Vendido' | 'Arrendado' | 'Inactivo';
   piso?: number;
   area?: number;
   habitaciones?: number;

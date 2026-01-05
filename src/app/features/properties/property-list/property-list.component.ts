@@ -2,7 +2,7 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { PropertyService } from '../../../core/services/property.service';
 import { Property } from '../../../core/models/property.model';
-import { RouterModule } from '@angular/router';
+import { RouterModule, ActivatedRoute } from '@angular/router';
 
 @Component({
   selector: 'app-property-list',
@@ -13,18 +13,31 @@ import { RouterModule } from '@angular/router';
 })
 export class PropertyListComponent implements OnInit {
   propertyService = inject(PropertyService);
+  route = inject(ActivatedRoute);
   properties: Property[] = [];
   loading: boolean = false;
   error: string | null = null;
+  filteredUserId: string | null = null;
 
   ngOnInit() {
-    this.loadProperties();
+    this.route.queryParams.subscribe(params => {
+      this.filteredUserId = params['userId'];
+      this.loadProperties();
+    });
   }
 
   loadProperties() {
     this.loading = true;
     this.error = null;
-    this.propertyService.getAllProperties().subscribe({
+    
+    let request;
+    if (this.filteredUserId) {
+      request = this.propertyService.getPropertiesByUser(this.filteredUserId);
+    } else {
+      request = this.propertyService.getAllProperties();
+    }
+
+    request.subscribe({
       next: (data) => {
         this.properties = data;
         this.loading = false;

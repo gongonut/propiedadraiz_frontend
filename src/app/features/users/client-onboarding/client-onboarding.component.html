@@ -1,0 +1,178 @@
+<div class="container mx-auto p-6 max-w-4xl">
+  <h2 class="text-3xl font-bold mb-6 text-gray-800">{{ isEditMode ? 'Editar Usuario' : 'Registro de Cliente y Propiedades' }}</h2>
+
+  <form [formGroup]="onboardingForm" (ngSubmit)="submitOnboarding()" class="bg-white shadow-md rounded px-8 pt-6 pb-8 mb-4">
+    
+    <!-- Section 1: Client Details -->
+    <h3 class="text-xl font-semibold mb-4 text-gray-700 border-b pb-2">Datos del Cliente</h3>
+    
+    <div class="mb-4">
+      <label class="block text-gray-700 text-sm font-bold mb-2">Tipo de Persona</label>
+      <div class="flex items-center space-x-4">
+        <label class="inline-flex items-center">
+          <input type="radio" formControlName="tipoPersona" value="NATURAL" class="form-radio text-blue-600">
+          <span class="ml-2">Persona Natural</span>
+        </label>
+        <label class="inline-flex items-center">
+          <input type="radio" formControlName="tipoPersona" value="EMPRESA" class="form-radio text-blue-600">
+          <span class="ml-2">Empresa</span>
+        </label>
+      </div>
+    </div>
+
+    <!-- Dynamic Fields for Company -->
+    <div *ngIf="onboardingForm.get('tipoPersona')?.value === 'EMPRESA'" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 bg-gray-50 p-4 rounded">
+      <div>
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="empresa">Nombre Empresa</label>
+        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="empresa" type="text" formControlName="empresa" placeholder="Razón Social">
+        <div *ngIf="onboardingForm.get('empresa')?.invalid && onboardingForm.get('empresa')?.touched" class="text-red-500 text-xs italic">
+          Nombre de empresa es requerido.
+        </div>
+      </div>
+      <div>
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="nit">NIT</label>
+        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="nit" type="text" formControlName="nit" placeholder="Ej: 900.123.456-7">
+        <div *ngIf="onboardingForm.get('nit')?.invalid && onboardingForm.get('nit')?.touched" class="text-red-500 text-xs italic">
+          NIT es requerido.
+        </div>
+      </div>
+    </div>
+
+    <!-- Common Fields -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+      <div>
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="nombre">Nombre Completo (Contacto)</label>
+        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="nombre" type="text" formControlName="nombre">
+      </div>
+      <div>
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="correo">Correo Electrónico</label>
+        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="correo" type="email" formControlName="correo">
+      </div>
+      <div>
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="telefono">Teléfono</label>
+        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="telefono" type="text" formControlName="telefono">
+      </div>
+      <div>
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="whatsapp">WhatsApp</label>
+        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="whatsapp" type="text" formControlName="whatsapp">
+      </div>
+      <div>
+        <label class="block text-gray-700 text-sm font-bold mb-2" for="password">Contraseña <span *ngIf="isEditMode" class="text-gray-400 font-normal text-xs">(Dejar en blanco para mantener actual)</span></label>
+        <input class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline" id="password" type="password" formControlName="password">
+      </div>
+    </div>
+
+
+    <!-- Section 2: Properties (Hidden in Edit Mode) -->
+    <ng-container *ngIf="!isEditMode">
+      <h3 class="text-xl font-semibold mb-4 mt-8 text-gray-700 border-b pb-2 flex justify-between items-center">
+        <span>Cartera de Propiedades</span>
+        <button type="button" (click)="togglePropertyForm()" class="bg-green-500 hover:bg-green-700 text-white font-bold py-1 px-3 rounded text-sm">
+          {{ showPropertyForm ? 'Cancelar' : '+ Agregar Propiedad' }}
+        </button>
+      </h3>
+
+      <!-- Property List (Preview) -->
+      <div *ngIf="propertiesList.length > 0" class="mb-6">
+        <ul class="border border-gray-200 rounded-md divide-y divide-gray-200">
+          <li *ngFor="let prop of propertiesList; let i = index" class="pl-3 pr-4 py-3 flex items-center justify-between text-sm">
+            <div class="w-0 flex-1 flex flex-col">
+              <span class="font-medium text-gray-900">{{ prop.nombreEdificio || 'Propiedad sin nombre' }}</span>
+              <span class="text-gray-500">{{ prop.direccion }} - {{ prop.ciudad }} (${{ prop.precio | number }})</span>
+            </div>
+            <div class="ml-4 flex-shrink-0">
+              <button type="button" (click)="removeProperty(i)" class="font-medium text-red-600 hover:text-red-500">Eliminar</button>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Add Property Form (Embedded) -->
+      <div *ngIf="showPropertyForm" [formGroup]="propertyForm" class="bg-gray-100 p-4 rounded-lg mb-6 border border-gray-300">
+        <h4 class="text-lg font-medium mb-3">Nueva Propiedad</h4>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+          <div class="col-span-1">
+              <label class="block text-gray-700 text-xs font-bold mb-1">Tipo Transacción</label>
+              <select formControlName="tipoTransaccion" class="shadow border rounded w-full py-2 px-3 text-gray-700">
+                  <option value="Venta">Venta</option>
+                  <option value="Alquiler">Alquiler</option>
+                  <option value="Ambos">Ambos</option>
+              </select>
+          </div>
+          <div class="col-span-2">
+              <label class="block text-gray-700 text-xs font-bold mb-1">Nombre Edificio / Conjunto</label>
+              <input type="text" formControlName="nombreEdificio" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+          <div>
+              <label class="block text-gray-700 text-xs font-bold mb-1">Dirección</label>
+              <input type="text" formControlName="direccion" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+          </div>
+          <div>
+              <label class="block text-gray-700 text-xs font-bold mb-1">Ciudad</label>
+              <input type="text" formControlName="ciudad" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+          </div>
+          <div>
+              <label class="block text-gray-700 text-xs font-bold mb-1">Departamento</label>
+              <input type="text" formControlName="departamento" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+          </div>
+          <div>
+              <label class="block text-gray-700 text-xs font-bold mb-1">Precio</label>
+              <input type="number" formControlName="precio" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-gray-700 text-xs font-bold mb-1">Descripción</label>
+          <textarea formControlName="descripcion" rows="3" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700"></textarea>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+          <div>
+              <label class="block text-gray-700 text-xs font-bold mb-1">Área (m2)</label>
+              <input type="number" formControlName="area" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+          </div>
+          <div>
+              <label class="block text-gray-700 text-xs font-bold mb-1">Habitaciones</label>
+              <input type="number" formControlName="habitaciones" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+          </div>
+          <div>
+              <label class="block text-gray-700 text-xs font-bold mb-1">Baños</label>
+              <input type="number" formControlName="banos" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+          </div>
+          <div>
+              <label class="block text-gray-700 text-xs font-bold mb-1">Garajes</label>
+              <input type="number" formControlName="garajes" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-4">
+            <div>
+              <label class="block text-gray-700 text-xs font-bold mb-1">Latitud (Demo)</label>
+              <input type="number" formControlName="lat" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+            </div>
+            <div>
+              <label class="block text-gray-700 text-xs font-bold mb-1">Longitud (Demo)</label>
+              <input type="number" formControlName="lon" class="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700">
+            </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" (click)="addProperty()" class="bg-blue-600 hover:bg-blue-800 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline">
+            Guardar Propiedad
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+
+    <div class="flex items-center justify-between mt-8">
+      <button class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded focus:outline-none focus:shadow-outline w-full" type="submit">
+        {{ isEditMode ? 'Actualizar Usuario' : 'Registrar Cliente y Propiedades' }}
+      </button>
+    </div>
+  </form>
+</div>

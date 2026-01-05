@@ -1,17 +1,23 @@
 <div class="container mx-auto p-4">
-  <h2 class="text-2xl font-bold mb-4">Listado de Propiedades</h2>
-
-  <div *ngIf="loading" class="text-center text-blue-500">Cargando propiedades...</div>
-  <div *ngIf="error" class="text-center text-red-500">{{ error }}</div>
-
-  <div class="mb-4 flex justify-end">
+  <div class="flex flex-col md:flex-row justify-between items-center mb-4">
+    <h2 class="text-2xl font-bold">Listado de Propiedades</h2>
+    
     <button
       routerLink="/properties/create"
-      class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded"
+      class="bg-green-500 hover:bg-green-700 text-white font-bold py-2 px-4 rounded mt-2 md:mt-0"
     >
       Crear Nueva Propiedad
     </button>
   </div>
+
+  <!-- Filter Banner -->
+  <div *ngIf="filteredUserId" class="bg-blue-100 border-l-4 border-blue-500 text-blue-700 p-4 mb-4 flex justify-between items-center" role="alert">
+    <p>Mostrando propiedades del usuario seleccionado.</p>
+    <a routerLink="/properties" class="text-sm font-bold underline hover:no-underline">Ver todas</a>
+  </div>
+
+  <div *ngIf="loading" class="text-center text-blue-500">Cargando propiedades...</div>
+  <div *ngIf="error" class="text-center text-red-500">{{ error }}</div>
 
   <div *ngIf="properties.length > 0; else noProperties" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
     <div *ngFor="let property of properties" class="bg-white shadow-md rounded-lg p-4">

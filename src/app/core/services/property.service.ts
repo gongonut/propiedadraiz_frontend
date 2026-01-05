@@ -15,6 +15,10 @@ export class PropertyService {
     return this.http.get<Property[]>(this.apiUrl);
   }
 
+  getPropertiesByUser(userId: string): Observable<Property[]> {
+    return this.http.get<Property[]>(`${this.apiUrl}/user/${userId}`);
+  }
+
   getPropertyById(id: string): Observable<Property> {
     return this.http.get<Property>(`${this.apiUrl}/${id}`);
   }

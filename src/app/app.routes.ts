@@ -21,6 +21,16 @@ export const routes: Routes = [
     canActivate: [authGuard]
   },
   {
+    path: 'users/onboard',
+    loadComponent: () => import('./features/users/client-onboarding/client-onboarding.component').then(m => m.ClientOnboardingComponent),
+    canActivate: [authGuard]
+  },
+  {
+    path: 'users/:id/edit',
+    loadComponent: () => import('./features/users/client-onboarding/client-onboarding.component').then(m => m.ClientOnboardingComponent),
+    canActivate: [authGuard]
+  },
+  {
     path: 'users',
     loadComponent: () => import('./features/users/users-list/users-list.component').then(m => m.UsersListComponent),
     canActivate: [authGuard]
