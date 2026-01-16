@@ -4,6 +4,7 @@ import { Router } from '@angular/router';
 import { Observable, tap, of, map, catchError } from 'rxjs';
 import { AppConstants } from '../../constants';
 import { User } from '../models/user.model';
+import { StorageService } from './storage.service';
 
 @Injectable({
   providedIn: 'root'
@@ -11,6 +12,7 @@ import { User } from '../models/user.model';
 export class AuthService {
   private http = inject(HttpClient);
   private router = inject(Router);
+  private storageService = inject(StorageService);
   private apiUrl = `${AppConstants.apiUrl}/auth`;
 
   // Signal para manejar el estado del usuario reactivamente (Angular 17+)
@@ -25,8 +27,8 @@ export class AuthService {
   checkAuth(): Observable<boolean> {
     const token = this.getToken();
     if (!token) {
-      this.logout();
-      return of(false);
+      // Intenta auto-login si no hay token pero hay credenciales guardadas
+      return this.attemptAutoLogin();
     }
 
     return this.http.get<User>(`${AppConstants.apiUrl}/users/me`).pipe(
@@ -36,10 +38,40 @@ export class AuthService {
         return true;
       }),
       catchError(() => {
-        this.logout();
-        return of(false);
+        // Si el token es inválido, intentar auto-login con credenciales guardadas
+        return this.attemptAutoLogin();
       })
     );
+  }
+
+  attemptAutoLogin(): Observable<boolean> {
+    const email = this.storageService.getItemSecure('saved_email');
+    const password = this.storageService.getItemSecure('saved_password');
+
+    if (email && password) {
+      return this.login({ correo: email, password }).pipe(
+        map(() => true),
+        catchError(() => {
+          // Si falla el login automático, borrar credenciales
+          this.clearSavedCredentials();
+          this.logout();
+          return of(false);
+        })
+      );
+    }
+    
+    this.logout();
+    return of(false);
+  }
+
+  rememberMe(credentials: { correo: string; password: string }) {
+    this.storageService.setItemSecure('saved_email', credentials.correo);
+    this.storageService.setItemSecure('saved_password', credentials.password);
+  }
+
+  clearSavedCredentials() {
+    this.storageService.removeItem('saved_email');
+    this.storageService.removeItem('saved_password');
   }
 
   login(credentials: { correo: string; password: string }): Observable<{access_token: string, user: User}> {
@@ -56,6 +88,7 @@ export class AuthService {
   logout() {
     localStorage.removeItem('user_session');
     localStorage.removeItem('auth_token');
+    this.clearSavedCredentials();
     this.currentUserSignal.set(null);
     this.router.navigate(['/login']);
   }

@@ -37,8 +37,21 @@ export const routes: Routes = [
   },
   {
     path: 'bots',
-    loadComponent: () => import('./features/bots/bots-config/bots-config.component').then(m => m.BotsConfigComponent),
-    canActivate: [authGuard]
+    canActivate: [authGuard],
+    children: [
+      {
+        path: '',
+        loadComponent: () => import('./features/bots/bots-config/bots-config.component').then(m => m.BotsConfigComponent)
+      },
+      {
+        path: 'create',
+        loadComponent: () => import('./features/bots/bot-form/bot-form.component').then(m => m.BotFormComponent)
+      },
+      {
+        path: ':id/edit',
+        loadComponent: () => import('./features/bots/bot-form/bot-form.component').then(m => m.BotFormComponent)
+      }
+    ]
   },
   {
     path: 'properties',

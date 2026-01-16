@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { PropertyService } from '../../../core/services/property.service';
 import { Property } from '../../../core/models/property.model';
 import { RouterModule, ActivatedRoute } from '@angular/router';
+import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
 
 @Component({
   selector: 'app-property-list',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, ImageUrlPipe],
   templateUrl: './property-list.component.html',
   styleUrl: './property-list.component.css'
 })

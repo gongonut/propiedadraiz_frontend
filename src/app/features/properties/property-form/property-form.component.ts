@@ -1,21 +1,22 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, FormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PropertyService } from '../../../core/services/property.service';
 import { AuthService } from '../../../core/services/auth.service';
 import { CreatePropertyDto, Property, UpdatePropertyDto } from '../../../core/models/property.model';
-import { switchMap } from 'rxjs/operators';
+import { switchMap, debounceTime } from 'rxjs/operators';
 import { of, Observable, firstValueFrom } from 'rxjs';
 import { MapSelectorComponent } from '../../../shared/components/map-selector/map-selector.component';
 
 import { UserService } from '../../../core/services/user.service';
 import { User } from '../../../core/models/user.model';
+import { ImageUrlPipe } from '../../../shared/pipes/image-url.pipe';
 
 @Component({
   selector: 'app-property-form',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MapSelectorComponent],
+  imports: [CommonModule, ReactiveFormsModule, FormsModule, MapSelectorComponent, ImageUrlPipe],
   templateUrl: './property-form.component.html',
   styleUrl: './property-form.component.css'
 })
@@ -37,10 +38,33 @@ export class PropertyFormComponent implements OnInit {
   imagePreviews: string[] = [];
   existingImageUrls: string[] = [];
   users: User[] = [];
+  
+  // Image handling mode
+  imageInputType: 'file' | 'url' = 'file';
+  manualUrl: string = '';
+
+  private readonly STORAGE_KEY = 'property_form_draft';
 
   ngOnInit() {
     this.initForm();
     this.loadUsers();
+    this.checkDraft(); // Check for saved work
+
+    // Setup Auto-save
+    this.propertyForm.valueChanges
+      .pipe(debounceTime(1000))
+      .subscribe(val => {
+        // Only save if dirty to avoid saving initial empty state over a valid draft
+        if (this.propertyForm.dirty) {
+          const draftData = {
+             form: val,
+             manualUrl: this.manualUrl,
+             existingImageUrls: this.existingImageUrls,
+             // Note: We cannot save selected File objects
+          };
+          localStorage.setItem(this.STORAGE_KEY, JSON.stringify(draftData));
+        }
+      });
 
     this.route.paramMap.pipe(
       switchMap(params => {
@@ -80,6 +104,25 @@ export class PropertyFormComponent implements OnInit {
       next: (users) => this.users = users,
       error: (err) => console.error('Error loading users:', err)
     });
+  }
+
+  checkDraft() {
+    const draft = localStorage.getItem(this.STORAGE_KEY);
+    if (draft && !this.propertyId) { // Only restore drafts for new properties (Create Mode) to avoid conflicts with DB data
+      try {
+        const parsed = JSON.parse(draft);
+        if (confirm('Se encontró un borrador no guardado. ¿Deseas recuperarlo?')) {
+          this.propertyForm.patchValue(parsed.form);
+          if (parsed.manualUrl) this.manualUrl = parsed.manualUrl;
+          if (parsed.existingImageUrls) this.existingImageUrls = parsed.existingImageUrls;
+          this.propertyForm.markAsDirty(); // Mark as dirty so we continue saving updates
+        } else {
+          localStorage.removeItem(this.STORAGE_KEY); // User declined, clear it
+        }
+      } catch (e) {
+        console.error('Error parsing draft', e);
+      }
+    }
   }
 
   initForm() {
@@ -150,6 +193,20 @@ export class PropertyFormComponent implements OnInit {
     this.error = null; // Clear error if any
   }
 
+  addManualUrl() {
+    if (!this.manualUrl) return;
+    
+    // Check limit
+    if (this.existingImageUrls.length + this.selectedFiles.length >= 6) {
+      this.error = 'No puedes añadir más de 6 imágenes en total.';
+      return;
+    }
+
+    this.existingImageUrls.push(this.manualUrl);
+    this.manualUrl = ''; // Clear input
+    this.error = null;
+  }
+
   async onSubmit() {
     this.loading = true;
     this.error = null;
@@ -201,6 +258,7 @@ export class PropertyFormComponent implements OnInit {
     operation.subscribe({
       next: () => {
         this.successMessage = `Propiedad ${this.isEditMode ? 'actualizada' : 'creada'} exitosamente.`;
+        localStorage.removeItem(this.STORAGE_KEY); // Clear draft
         this.loading = false;
         this.router.navigate(['/properties']); // Redirect to property list
       },

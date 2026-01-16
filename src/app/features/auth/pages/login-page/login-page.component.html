@@ -38,6 +38,20 @@
         </div>
       </div>
 
+      <!-- Remember Me -->
+      <div class="flex items-center">
+        <input 
+          id="remember-me" 
+          name="remember-me" 
+          type="checkbox" 
+          formControlName="rememberMe"
+          class="h-4 w-4 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded"
+        >
+        <label for="remember-me" class="ml-2 block text-sm text-gray-900">
+          Mantener sesión iniciada
+        </label>
+      </div>
+
       <!-- Error Message -->
       <div *ngIf="errorMessage" class="bg-red-50 border-l-4 border-red-500 p-4">
         <p class="text-red-700 text-sm">{{ errorMessage }}</p>

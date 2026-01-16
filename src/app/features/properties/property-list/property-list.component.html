@@ -23,7 +23,7 @@
     <div *ngFor="let property of properties" class="bg-white shadow-md rounded-lg p-4">
       <div class="h-48 w-full overflow-hidden rounded-md mb-4">
         <img
-          [src]="property.fotos && property.fotos.length > 0 ? property.fotos[0] : '/assets/no_image.png'"
+          [src]="property.fotos && property.fotos.length > 0 ? (property.fotos[0] | imageUrl) : '/assets/no_image.png'"
           alt="Imagen de la propiedad"
           class="w-full h-full object-cover"
         />

@@ -18,14 +18,14 @@ export class LoginPageComponent {
 
   loginForm = this.fb.group({
     correo: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]]
+    password: ['', [Validators.required, Validators.minLength(6)]],
+    rememberMe: [false]
   });
 
   errorMessage = '';
   isLoading = false;
 
   onSubmit() {
-    debugger;
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
@@ -34,10 +34,13 @@ export class LoginPageComponent {
     this.isLoading = true;
     this.errorMessage = '';
 
-    const { correo, password } = this.loginForm.value;
+    const { correo, password, rememberMe } = this.loginForm.value;
 
     this.authService.login({ correo: correo!, password: password! }).subscribe({
       next: () => {
+        if (rememberMe) {
+          this.authService.rememberMe({ correo: correo!, password: password! });
+        }
         this.isLoading = false;
         // La redirección se maneja en el AuthService o aquí si se prefiere
       },
